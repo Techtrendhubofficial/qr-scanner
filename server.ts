@@ -47,6 +47,18 @@ app.get(['/quick-update.zip', '/github-update.zip', '/qr-pro-update.zip'], (req:
   return res.status(404).send('Update package not found');
 });
 
+// Marketplace Feed CSV Downloads (BigSeller/Shopee, TikTok Shop, Meta Catalog)
+app.get(['/bigseller-shopee-import.csv', '/tiktok-shop-import.csv', '/meta-catalog-feed.csv'], (req: Request, res: Response) => {
+  const filename = req.path.replace(/^\/+/, '');
+  const filePath = path.resolve(__dirname, 'public', filename);
+  if (fs.existsSync(filePath)) {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.sendFile(filePath);
+  }
+  return res.status(404).send('Feed file not found');
+});
+
 // Server-side Gemini Client
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,

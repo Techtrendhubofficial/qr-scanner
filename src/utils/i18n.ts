@@ -28,6 +28,8 @@ export interface Translations {
   continuousTooltip: string;
   cameraPermissionTitle: string;
   cameraError: string;
+  cameraNotFound: string;
+  cameraInUse: string;
   retryPermission: string;
   useAlbum: string;
   switchCamera: string;
@@ -66,7 +68,9 @@ export const translations: Record<Language, Translations> = {
     continuousOff: 'Continuous: OFF',
     continuousTooltip: 'Continuous scan mode (auto-scan without pausing)',
     cameraPermissionTitle: 'Camera Permission Required',
-    cameraError: 'Unable to access camera. Please allow camera permission in your browser or app settings.',
+    cameraError: 'Camera access was denied or blocked by your browser/iframe. Please allow camera permission in settings, or use Album Scan.',
+    cameraNotFound: 'No camera was detected on this device. You can use Album Scan to decode QR codes from images.',
+    cameraInUse: 'Camera is currently in use by another app or tab. Close it and tap Retry Camera.',
     retryPermission: 'Retry Camera',
     useAlbum: 'Scan from Album',
     switchCamera: 'Flip Camera',
@@ -102,7 +106,9 @@ export const translations: Record<Language, Translations> = {
     continuousOff: '连续扫码: 关',
     continuousTooltip: '连续扫码模式（无需关闭弹窗自动识别）',
     cameraPermissionTitle: '需要相机权限',
-    cameraError: '无法访问后置摄像头，请在浏览器权限设置中允许“相机”权限。',
+    cameraError: '浏览器或当前预览窗口未授予相机权限。请在设置中允许访问“相机”，或改用相册选图扫码。',
+    cameraNotFound: '当前设备未检测到可用摄像头，您可以改用“相册选图”识别二维码。',
+    cameraInUse: '摄像头正被其他应用或标签页占用，请关闭后点击“重新请求授权”。',
     retryPermission: '重新请求授权',
     useAlbum: '改用相册选图',
     switchCamera: '切换前后摄像头',

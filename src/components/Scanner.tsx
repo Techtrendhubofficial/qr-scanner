@@ -70,9 +70,28 @@ export const Scanner: React.FC<ScannerProps> = ({ onScanResult, onOpenAlbum, lan
     }
   };
 
+  const isMountedRef = useRef<boolean>(true);
+
+  // Stop Camera
+  const stopCamera = () => {
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  };
+
   // Start Camera
   const startCamera = async () => {
     stopCamera();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setHasPermission(false);
+      setErrorMessage('camera_not_found');
+      return;
+    }
+
     try {
       setErrorMessage('');
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -84,11 +103,18 @@ export const Scanner: React.FC<ScannerProps> = ({ onScanResult, onOpenAlbum, lan
         audio: false,
       });
 
+      if (!isMountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
       mediaStreamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         videoRef.current.setAttribute('playsinline', 'true');
-        await videoRef.current.play();
+        await videoRef.current.play().catch(() => {
+          // Ignore play interruption during quick unmount/switch
+        });
       }
 
       setHasPermission(true);
@@ -100,17 +126,16 @@ export const Scanner: React.FC<ScannerProps> = ({ onScanResult, onOpenAlbum, lan
         setHasTorch(Boolean(capabilities?.torch));
       }
     } catch (err: unknown) {
-      console.error('Camera error:', err);
+      if (!isMountedRef.current) return;
+      const errName = err instanceof DOMException ? err.name : '';
+      if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        setErrorMessage('camera_not_found');
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+        setErrorMessage('camera_in_use');
+      } else {
+        setErrorMessage('camera_denied');
+      }
       setHasPermission(false);
-      setErrorMessage('camera_denied');
-    }
-  };
-
-  // Stop Camera
-  const stopCamera = () => {
-    if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
-      mediaStreamRef.current = null;
     }
   };
 
@@ -137,8 +162,10 @@ export const Scanner: React.FC<ScannerProps> = ({ onScanResult, onOpenAlbum, lan
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     startCamera();
     return () => {
+      isMountedRef.current = false;
       stopCamera();
     };
   }, [facingMode]);
@@ -305,7 +332,13 @@ export const Scanner: React.FC<ScannerProps> = ({ onScanResult, onOpenAlbum, lan
             <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
             <span>{t.cameraPermissionTitle}</span>
           </div>
-          <p className="text-slate-200">{errorMessage === 'camera_denied' || !errorMessage ? t.cameraError : errorMessage}</p>
+          <p className="text-slate-200">
+            {errorMessage === 'camera_not_found'
+              ? t.cameraNotFound
+              : errorMessage === 'camera_in_use'
+              ? t.cameraInUse
+              : t.cameraError}
+          </p>
           <div className="pt-2 flex gap-2">
             <button
               onClick={startCamera}
