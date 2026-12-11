@@ -47,8 +47,8 @@ app.get(['/quick-update.zip', '/github-update.zip', '/qr-pro-update.zip'], (req:
   return res.status(404).send('Update package not found');
 });
 
-// Marketplace Feed CSV Downloads (BigSeller/Shopee, TikTok Shop, Meta Catalog)
-app.get(['/bigseller-shopee-import.csv', '/tiktok-shop-import.csv', '/meta-catalog-feed.csv'], (req: Request, res: Response) => {
+// Marketplace Feed CSV Downloads (BigSeller/Shopee, TikTok Shop, Meta Catalog, Price Calculator)
+app.get(['/bigseller-shopee-import.csv', '/tiktok-shop-import.csv', '/meta-catalog-feed.csv', '/price-calculator.csv'], (req: Request, res: Response) => {
   const filename = req.path.replace(/^\/+/, '');
   const filePath = path.resolve(__dirname, 'public', filename);
   if (fs.existsSync(filePath)) {
