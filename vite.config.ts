@@ -22,6 +22,8 @@ export default defineConfig({
           /^\/\.well-known\//,
           /^\/privacy\.html$/,
           /^\/qr-pro-update\.zip$/,
+          /^\/price-calculator\.xlsx$/,
+          /^\/(bigseller-shopee-import|tiktok-shop-import|meta-catalog-feed)\.csv$/,
           /^\/api\//,
         ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

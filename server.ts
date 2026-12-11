@@ -59,6 +59,17 @@ app.get(['/bigseller-shopee-import.csv', '/tiktok-shop-import.csv', '/meta-catal
   return res.status(404).send('Feed file not found');
 });
 
+// Pricing Calculator XLSX Download (Google Sheets / Excel compatible with separated fees & RMB/USD)
+app.get('/price-calculator.xlsx', (_req: Request, res: Response) => {
+  const filePath = path.resolve(__dirname, 'public', 'price-calculator.xlsx');
+  if (fs.existsSync(filePath)) {
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="price-calculator.xlsx"');
+    return res.sendFile(filePath);
+  }
+  return res.status(404).send('Calculator file not found');
+});
+
 // Server-side Gemini Client
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
